@@ -123,8 +123,8 @@ even if Marstek removes them:
 **➡️ <https://github.com/sphings79/marstek-firmware-archiv>**
 
 Submitting from this tool opens an issue there; a GitHub Action verifies and files
-the firmware automatically (per device, module and version). Device names are
-**anonymized** before anything leaves your browser.
+the firmware automatically (per device, module and version). Of your device data,
+only the **device type and installed version** are submitted.
 
 ---
 
@@ -187,8 +187,10 @@ updating (`./deploy.sh`), and rollback.
 ## Privacy
 
 - Your Marstek credentials are used only for the live query and are **never stored**.
-- Device identifiers (ID, serial, MAC) and the device **name** are anonymized before
-  any archive submission (users sometimes put real names in the device name).
+- An archive submission is public. Of your device data it contains only the **device
+  type and installed firmware version** — no ID, serial, MAC or device name.
+- **Submit RAW data** is a separate, optional button: it sends the full device
+  data and API responses to a **private** repository for debugging.
 - The token used for GitHub lives only on the server, never in the browser.
 
 ---
