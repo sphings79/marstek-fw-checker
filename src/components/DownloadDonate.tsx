@@ -11,7 +11,7 @@ import FavoriteIcon from '@mui/icons-material/Favorite'
 import {
   checkArchive,
   submitToArchive,
-  obfuscateDeviceInfo,
+  archiveDeviceInfo,
   type Device,
 } from '../lib/api.ts'
 
@@ -82,7 +82,7 @@ export function DownloadDonate({
         version: target.version,
         ...(target.submitType ? { firmwareType: target.submitType } : {}),
       }
-      const result = await submitToArchive(metadata, obfuscateDeviceInfo(target.device))
+      const result = await submitToArchive(metadata, archiveDeviceInfo(target.device))
       if (result.success && result.issueNumber && result.issueUrl) {
         setArchive({ kind: 'donated', number: result.issueNumber, url: result.issueUrl })
       } else if (result.existingIssue) {

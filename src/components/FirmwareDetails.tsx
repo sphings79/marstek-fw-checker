@@ -21,7 +21,6 @@ import {
   getFirmwareInfo,
   getCommunicationFirmware,
   parseCommunicationFirmware,
-  maskValue,
   asObject,
   type Device,
 } from '../lib/api.ts'
@@ -73,7 +72,7 @@ function buildEntries(device: Device, fw: unknown, comm: unknown): FwEntry[] {
         archiveType: '',
         version,
         device,
-        metadata: { deviceName: maskValue(device.name || ""), url: data, apiResponse: fw },
+        metadata: { url: data, apiResponse: fw },
       },
     })
   }
@@ -155,7 +154,7 @@ function buildEntries(device: Device, fw: unknown, comm: unknown): FwEntry[] {
         submitType: 'FC41D',
         version,
         device,
-        metadata: { firmwareType: 'FC41D', deviceName: maskValue(device.name || ""), url: c.url, apiResponse: comm },
+        metadata: { firmwareType: 'FC41D', url: c.url, apiResponse: comm },
       },
     })
   }

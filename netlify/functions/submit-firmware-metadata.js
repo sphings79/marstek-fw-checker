@@ -40,6 +40,18 @@ function validateOrigin(headers) {
     return allowedOrigins.some(allowed => origin.startsWith(allowed));
 }
 
+const PUBLIC_DEVICE_FIELDS = ['type', 'version'];
+
+function pickPublicDeviceInfo(deviceInfo) {
+    if (!deviceInfo || typeof deviceInfo !== 'object') return null;
+    const picked = {};
+    for (const field of PUBLIC_DEVICE_FIELDS) {
+        const value = deviceInfo[field];
+        if (typeof value === 'string' || typeof value === 'number') picked[field] = value;
+    }
+    return Object.keys(picked).length ? picked : null;
+}
+
 function validateMetadata(metadata) {
     const required = ['deviceType', 'version'];
     // Single-firmware devices do not require a firmwareType.
@@ -124,18 +136,11 @@ exports.handler = async (event) => {
             return { statusCode: 400, headers, body: JSON.stringify({ error: 'Missing metadata in request' }) };
         }
 
-        // Anonymize the device name server-side as a safety net: users sometimes
-        // put their real name / address in the device name, and older clients
-        // don't mask it. Keep only the first 2 and last 2 characters.
-        const maskName = (v) => {
-            const s = String(v == null ? '' : v);
-            return s.length > 4 ? s.slice(0, 2) + '*'.repeat(s.length - 4) + s.slice(-2) : s;
-        };
-        if (metadata.deviceName) metadata.deviceName = maskName(metadata.deviceName);
-        if (deviceInfo && typeof deviceInfo === 'object') {
-            if (deviceInfo.name) deviceInfo.name = maskName(deviceInfo.name);
-            if (deviceInfo.deviceName) deviceInfo.deviceName = maskName(deviceInfo.deviceName);
-        }
+        // The issue is public, so only allowlisted device fields are published.
+        // Enforced here as well because older clients still send the whole device
+        // object, including identifiers and secrets.
+        const publicDeviceInfo = pickPublicDeviceInfo(deviceInfo);
+        delete metadata.deviceName;
 
         try {
             validateMetadata(metadata);
@@ -196,13 +201,12 @@ exports.handler = async (event) => {
         const issueBody = `## Firmware Submission Request
 
 **Device Type:** ${metadata.deviceType}
-${metadata.deviceName ? `**Device Name:** ${metadata.deviceName}` : ''}
 ${isSingleFirmwareDevice ? '' : `**Firmware Type:** ${metadata.firmwareType}`}
 **Version:** ${metadata.version}
 **Submitted:** ${new Date().toISOString()}
 
 ### Device Information
-${deviceInfo ? JSON.stringify(deviceInfo, null, 2) : 'Not provided'}
+${publicDeviceInfo ? JSON.stringify(publicDeviceInfo, null, 2) : 'Not provided'}
 
 ### Firmware Metadata
 \`\`\`json
